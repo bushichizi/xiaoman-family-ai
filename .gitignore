@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.local/
+*.sqlite*
+*.log
+*.zip
+runtime/
+release/
+.pi/
+*.tmp

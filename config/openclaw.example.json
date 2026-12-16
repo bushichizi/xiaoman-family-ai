@@ -1,0 +1,5 @@
+{
+  "session": {"dmScope":"per-account-channel-peer"},
+  "tools": {"deny":["*"]},
+  "channels": {"openclaw-weixin":{"enabled":true,"quoteCache":{"enabled":false}}}
+}

@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {parseEnv} from 'node:util';
+import {modelConfig,modelUpdated} from '../src/web/model-config.js';
+
+test('local model settings preserve other values, mask keys and require a new key for a changed address',async t=>{
+  const root=mkdtempSync(join(process.env.PI_SCRATCH_DIR||tmpdir(),'xm-conf-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const file=join(root,'.env');
+  writeFileSync(file,'# keep\r\nOTHER=ok\r\nAI_KEY=\r\n');
+  let updates=0,status='已停止';
+  const control=action=>{if(action===modelUpdated)updates++;return {status};};
+  const config=(action,p)=>modelConfig(action,p,control,file);
+  const input={base:'https://example.invalid/v1/',model:'sample',vision:'true',transcribe:'',key:'dummy#123'};
+  assert.equal(config('modelSettings').configured,false);
+  assert.equal(config('modelSave',input).restarting,false);
+  assert.deepEqual(config('modelSettings'),{base:'https://example.invalid/v1',model:'sample',vision:'true',transcribe:'',configured:true});
+  const blank={...input,key:''};
+  for(const base of ['http://example.invalid','https://different.invalid','https://example.invalid/v2','https://example.invalid/v1?key=1']){
+    assert.throws(()=>config('modelTest',{...blank,base}),/接口/);
+    assert.throws(()=>config('modelSave',{...blank,base}),/接口/);
+  }
+  assert.throws(()=>config('modelSave',{...input,key:'a\nOTHER=b'}),/Key/);
+  status='启动中';assert.throws(()=>config('modelSave',input),/等待/);
+  status='运行中';assert.equal(config('modelSave',{...blank,model:'updated'}).restarting,true);
+  assert.equal(updates,2);
+  const text=readFileSync(file,'utf8');assert.ok(text.startsWith('# keep\r\nOTHER=ok\r\n'));
+  assert.equal(parseEnv(text).AI_KEY,input.key);
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,'https://example.invalid/v1/chat/completions');assert.equal(options.redirect,'error');
+    assert.equal(options.headers.Authorization,'Bearer '+input.key);
+    return Response.json({choices:[{message:{content:'OK'}}]});
+  });
+  assert.deepEqual(await config('modelTest',blank),{ok:true});
+  fetch.mock.mockImplementation(async()=>new Response('private provider error',{status:401}));
+  await assert.rejects(config('modelTest',input),/拒绝访问/);
+  assert.equal(readFileSync(file,'utf8'),text);
+});
