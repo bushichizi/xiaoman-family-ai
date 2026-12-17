@@ -38,7 +38,8 @@ function persist(file,source,current,next){
     if(re.test(text))text=text.replace(re,()=>line);
     else text+=(text&&!text.endsWith('\n')?newline:'')+line+newline;
   }
-  if(!isDeepStrictEqual(parseEnv(text),{...current,...next}))throw Error('配置文件格式特殊，为避免覆盖请先核对 .env');
+  // Normalize the prototype: Node 26's parseEnv() returns a null-prototype object.
+  if(!isDeepStrictEqual({...parseEnv(text)},{...current,...next}))throw Error('配置文件格式特殊，为避免覆盖请先核对 .env');
   const temp=file+'.'+randomUUID()+'.tmp';
   try{
     writeFileSync(temp,text,{mode:0o600,flag:'wx',flush:true});
