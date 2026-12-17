@@ -1,174 +1,62 @@
-# 小满家庭 AI
+<div align="center">
 
-![小满家庭 AI](docs/images/banner.png)
+<img src="docs/images/logo.png" alt="Xiaoman Family AI" width="84" />
 
-在家里的 Windows 电脑上运行，家人用微信私聊。可以发语音问做法、拍照问说明书，或发一份表格追问开销。一个人管理模型和额度，每位成员自己决定是否分享问答。
+# XIAOMAN
 
-**v1.0.0-rc.1 · 候选版**　[更新记录](CHANGELOG.md) · [常见问题](FAQ.md) · [隐私说明](PRIVACY.md) · [安全反馈](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
+**AI, at home. In the chat your family already knows.**
 
-## 先选启动方式
+[![Version](https://img.shields.io/badge/version-1.0.0--rc.2-17634e?style=flat-square)](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-527c6b?style=flat-square&logo=windows&logoColor=white)](#quick-start)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.16-43853d?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![npm](https://img.shields.io/badge/npm-10.9.9-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/)
+[![WeChat connector](https://img.shields.io/badge/WeChat_connector-2.4.10-07C160?style=flat-square&logo=wechat&logoColor=white)](https://www.npmjs.com/package/@tencent-weixin/openclaw-weixin)
 
-| 方式 | 操作 |
-| --- | --- |
-| Windows x64 便携版 | 将便携包完整解压到独立、可写且不同步的文件夹，双击 **小满管理.cmd**。内含 Node.js，无需另装。首次启动需联网下载并安装项目依赖，请等管理页打开。 |
-| Windows 源码版 | GitHub 的 Source code 压缩包不含运行时。先安装 Node.js 22.16 或更高版本和 npm，再解压源码，双击 **小满管理.cmd**。也可按下文用 PowerShell 启动。 |
+[简体中文](README_CN.md) · **English**
 
-Windows 电脑通过腾讯 `@tencent-weixin/openclaw-weixin` 长轮询接收私聊，用 OpenClaw SDK 加载专用家庭扩展。无需开放公网端口。仅回复文字，不主动推送。电脑关机、休眠、断网或关闭启动窗口时无法即时回复。
+[Download](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2) · [Quick start](#quick-start) · [Privacy](PRIVACY.md) · [Issues](https://github.com/bushichizi/xiaoman-family-ai/issues)
 
-**先说清隐私和费用。** 本机运行不等于离线。消息经过微信，提问和必要上下文会发送给所选模型服务。默认不共享日报或聊天存档，主机管理员仍能接触本机数据。所有家庭共用模型配置，费用由对应 API 账户承担。每日次数限制无法封顶金额，建议在服务商处设置预算或限额。
+</div>
 
-本项目由社区独立开发，与微信、腾讯及模型服务商无官方隶属关系。接入与使用须遵循各平台当前规则。插件包标注为 MIT，插件代码许可不代表微信服务授权。仅用于本人同意的家庭私聊。
+---
 
-## 首次使用的四步引导
+<p align="center"><img src="docs/images/dashboard.png" alt="Xiaoman family dashboard" width="760" /></p>
 
-![空白环境的首次引导](docs/images/guide.png)
+## Family AI, in WeChat
 
-1. **配置模型**。选预设或手填兼容接口，核对模型和地址，填自己的 API Key，测试后保存。预设不含密钥或额度。
-2. **建家庭**。新建或选择家庭，先设小额每日次数。
-3. **微信扫码**。成员本人在可信电脑前扫码确认登录。扫码后在微信发「你好」领取配对码。
-4. **绑定成员**。管理员当面核对身份，输入配对码并选角色。绑定后发「帮助」试用。
+Ask by text or voice, share photos and documents, and keep asking follow-up questions in the chat your family already uses. Each member has a separate conversation and can choose elder-friendly replies.
 
-![小满本机管理页](docs/images/dashboard.png)
+Family reports, administrator chat archives and long-term preferences are separate opt-in features. File sessions stay in memory and are not added to either archive.
 
-### 在微信切换回答方式
+## Quick start
 
-单独发 **长辈模式**，小满会尽量用短句和日常用语，操作一步一行。发 **标准模式** 切回默认风格。切换免费，只影响本人，重启保留，解绑清除。临时想换个讲法，也可追问「简单说」「详细说」或「一步一步教我」。
+**[Download the Windows x64 portable release](https://github.com/bushichizi/xiaoman-family-ai/releases/download/v1.0.0-rc.2/xiaoman-win-x64.zip)**
 
-## 日常使用，只需双击
+1. Extract the ZIP to a writable folder and double-click `小满管理.cmd`.
+2. Configure a model provider and API key in **Model settings**.
+3. Create a household. Each member scans their own WeChat QR code; the administrator completes pairing.
 
-1. 双击 **小满管理.cmd**。浏览器会打开 `http://127.0.0.1:18745/`。保留启动窗口，浏览器可以关。旧版 `start.cmd` 窗口如果还在运行，先关闭它。
-2. 首次使用时，点「微信扫码」旁的 **模型配置**，填接口根地址、模型名称和 API Key，点 **测试连接**，成功后点 **保存配置**。已有配置可跳过。若已登录且显示「已停止」，点 **启动服务**。已有家庭和成员无需重扫或重新绑定。
-3. **添加新人** 时，先选右上角的家庭。没有家庭就点「新建家庭」。点「微信扫码」，让新成员用自己的微信扫码确认，按提示输入手机显示的数字。每人单独扫码，二维码请勿公开。成功后自动启动或重启微信服务，其他成员会短暂中断，尽量等正在回答的问题结束。
-4. 让新成员在微信会话里发「你好」。拿到配对码后，核对本人身份，点 **绑定成员**，填称呼、10 位配对码和角色。配对码有效期 10 分钟，失效后再发一次「你好」。已有配对码可直接绑定。每家最多一名日报接收人。
-5. 点「额度与用量」调整每日提问次数。启动和停止服务会影响这台电脑上的所有家庭。移除成员只解除家庭绑定，不解除微信登录。
+Node.js is included. First launch requires internet access to install dependencies. Keep the PC awake, online and the management window open. Model usage is billed by your provider; usage statistics are not a spending limit. See [FAQ](FAQ.md) for details.
 
-### 查看成员提问和小满的回答
+<details>
+<summary>Run from source</summary>
 
-成员在微信单独发 **共享聊天记录**，阅读提示后在 10 分钟内再发 **确认共享聊天记录**。随后普通提问成功后，管理员选择相应家庭，点「聊天记录」，可以按成员、日期、问题或回答关键词查询。仅授权日报不会开启此功能，之前的对话不会补录。语音保存转写文字，图片只保存标记、附带文字和可能描述图片的回答，不保存原图或录音。
-
-点「会话」选择成员，查看每次会话的首次和最近问答时间、消息数和 Token，点「查看问答」看详情。只统计升级后仍在保存期内的授权普通问答，一问一答算两条消息。旧记录仍可在「聊天记录」搜索。「额度与用量」还计入文件、私密问题和失败请求已消耗的 Token。
-
-成员发 **撤回聊天记录** 可关闭并删除聊天存档，日报设置保留。发「仅自己可见」关闭并清除两种共享。管理员已读或复制的内容无法收回。存档默认 30 天，可点「保存 30 天 · 修改」设为 1–30 天。缩短会立即清理超期内容，延长仅影响新记录。过期内容不再显示，服务或管理页后台运行期间每分钟清理，停机后下次启动清理。
-
-管理页仅监听本机，未另设管理员密码。能使用这台电脑的人可以打开页面管理所有家庭并读取获准的记录。请使用独立的 Windows 账户，离开时锁屏，不要转发端口。网页只显示模型 Key 是否配置。
-
-## 让小满记住你的偏好
-
-普通聊天每个人分开记，空闲满 24 小时自动换话题。最近 20 轮会带给模型，过长时截取首尾。再往前最多 16 轮只保留本地摘录摘要，细节可能遗漏。摘要不额外调用模型，历史越长，提问可能越贵。重启服务或变更共享授权会清掉临时对话。后台存档不会用作模型记忆。
-
-1. 想重新聊，发 **新话题**。这会结束文件会话，保留已保存的长期偏好。
-2. 长期记忆默认关闭。本人发 **开启长期记忆**，读完提示后在 10 分钟内发 **确认开启长期记忆**。
-3. 发 **记住 我不吃辣** 保存偏好，发 **查看记忆** 核对。只保存你主动指定的内容，每人合计约 4096 个字符（含存储格式）。换话题或重启后仍有效。单次私密提问和文件对话不使用或保存长期偏好。
-4. 发 **清空记忆** 或 **关闭长期记忆** 会删除偏好、关闭长期记忆并结束当前普通和文件对话。独立授权的存档仍保留，要删除请另发 **撤回聊天记录**。解绑也会删除长期偏好。
-
-长期偏好以明文保存在本机数据库，主机管理员能接触。普通聊天会把偏好发给模型，回答可能引用偏好并按授权保存。请勿保存密码、证件号等敏感信息。
-
-## 在微信里问文件
-
-1. 直接发一份 PDF、Word（DOCX）、Excel（XLSX）、PPT（PPTX）、TXT 或 CSV。旧版 DOC、XLS、PPT 请先另存为新版格式。加密文件请先解除密码。
-2. 文件发出后，小满会直接分析。约 3 秒仍在处理时，会尝试发「文件处理中，请稍候。完成后我会把结果发在这里。」无需重发。账单会看金额和异常，报告会提炼要点。收到结果后，可以接着问「哪项开销最大」。
-3. 等收到结果再发下一份，最多 3 份。小满会关联分析，可问「文件 1 和文件 2 的金额相差多少」。每次都可能重新处理整组材料。想换一组，先发 **结束文件**。
-4. 文件对话独立记最近 3 轮（含自动分析）。整组从第一份读取成功起保留 15 分钟，追加和追问都不延长。发 **结束文件** 可接回仍有效的普通聊天。恢复后提问按普通聊天的共享设置处理。
-
-原文件在本机内存解析。上传后自动分析和每次追问都会把提取的文字、扫描页交给模型服务商，成功各计一次家庭提问。长材料分批提炼后汇总，可能遗漏细节，用时和费用会增加。失败退回提问次数，已发生的模型用量按服务商返回的 Token 累计。即使已授权共享，文件问答也不进入家庭日报或管理员聊天存档。清除本机会话不会删除微信消息或服务商已收到的内容。
-
-单份文档最多 32 MiB。问题和文档文字不设固定字数上限，实际仍受微信收发、模型上下文和处理时间限制。PDF 最多 300 页，其中扫描页最多 30 页，转成图片后编码总量最多 32 MiB，需要开启看图。Office 读取的 XML 解压后累计最多 64 MiB。本机解析限时 25 秒，复杂或超时的材料请拆分。
-
-Office 主要提取正文、单元格和幻灯片文字，可能包含隐藏表格，不读取嵌入图片，不运行宏或重算公式。日期和金额可能显示为原始数值。图表请单独截图，重要结果请对照原件核实。
-
-## 新电脑首次安装
-
-按上表选择便携版或源码版。首次安装依赖需要联网。打开网页的 **模型配置**，按以下步骤设置。请勿把自己的 `.env` 或 `.local` 发给朋友。
-
-### 在网页配置模型
-
-可用模型预设快速填写，再对照服务商文档检查实际可用的模型 ID、接口和价格。预设不代表合作或推荐。文字输入、输出可能单独计价，图片、扫描页、语音转写、长文件分批处理和续写都可能增加费用。以服务商账单为准。
-
-1. 所有家庭共用这套配置。核对服务商提供的 OpenAI 兼容接口根地址，例如 `https://api.openai.com/v1`，不要加 `/chat/completions` 或查询参数。远程地址使用 HTTPS，本机可用 HTTP。
-2. 填服务商提供的模型 ID 和 API Key。已保存的 Key 只显示「已配置」，地址不变时留空即可沿用，填新值可替换。更换地址或路径必须重新填写 Key。密钥明文保存在本机 `.env`，不要发到微信。
-3. 展开「看图与语音设置」，按模型能力选择是否开启看图，按需填转写模型名称。留空时只用微信自带转写。
-4. 点 **测试连接**。只发送固定短句，可能产生少量费用，不读取家庭聊天，不保存修改，也不验证看图和转写。
-5. 等扫码和正在处理的问题结束，再点 **保存配置**。运行中的微信服务会自动重启，临时对话和文件上下文会清空，绑定及长期偏好保留。已停止的服务需手动启动。
-
-## 源码命令行启动（已用网页可跳过）
-
-1. 新电脑先安装 Node.js 22.16 或更新版本和 npm。解压到独立、可写且不对外同步的文件夹。在该文件夹打开 PowerShell，运行下列命令。已经安装过的电脑可直接进行下一步。
+Requires Windows and Node.js 22.16 or later.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
-```
-
-2. 如需手动配置，可用记事本编辑项目根目录的 `.env`，保存后重启微信服务。安装脚本保留已有配置。以下为格式示例。
-
-```dotenv
-AI_BASE_URL=https://api.openai.com/v1
-AI_MODEL=gpt-4o-mini
-AI_KEY=
-AI_VISION=true
-AI_TRANSCRIBE=
-```
-
-地址写到服务商的 API 根路径，程序追加 `/chat/completions`。远程地址使用 HTTPS，本机回环地址可用 HTTP。选择支持图片的模型才开启 `AI_VISION=true`。优先使用微信提供的语音文字，若需自行转写，在 `AI_TRANSCRIBE` 填同一服务商支持 `/audio/transcriptions` 的模型名。留空时没有微信转写的语音会提示改发文字。
-
-3. 双击 `login.cmd`，由本人用微信扫屏幕上的二维码并按微信提示确认。只在信任的主机上授权。授权二维码不要公开。看到连接成功和账号数后，双击 `start.cmd`，保持窗口打开。首次先试自己的账号，按 Ctrl+C 停止后再启动，确认仍能收发。新增账号时先停服务，逐人重新打开 `login.cmd` 扫码，检查账号数再启动。授权失效时需重扫。
-4. 在微信授权后出现的会话里发「你好」。未绑定时会收到欢迎提示和 10 分钟有效的配对码。管理员先核实发码人的身份，然后在项目目录的另一个 PowerShell 窗口创建家庭并绑定。下面的 `CODE1`、`CODE2` 要分别替换为本人的实际配对码。每个家庭只创建一次。
-
-```powershell
-node src/family/manage.js create myhome 60 Asia/Shanghai
-node src/family/manage.js bind myhome CODE1 子女 reader
-node src/family/manage.js bind myhome CODE2 妈妈 member
-node src/family/manage.js list
-```
-
-5. 绑定后各自在微信发「帮助」，核对家庭和接收人。先发普通文字，再试语音和 JPG、PNG 或 WebP 照片。每家最多一位 `reader` 接收日报，其他人用 `member`。配对码失效后再发消息领取。账号身份由渠道、微信连接账号和发送人共同决定，换账号后可能需要重新绑定。
-
-## 微信授权和日报
-
-用独立的文字消息发送命令。默认仅自己可见。开启前先核对提示中的接收人，10 分钟内原样回复系统给出的确认文字（包含接收人编号）。重启后需重新发起未完成的申请。
-
-| 发送内容 | 效果 |
-| --- | --- |
-| 你好、您好 | 查看欢迎提示。点微信聊天右上角「…」，修改备注为“小满”并打开「置顶聊天」。菜单名称可能因版本而异 |
-| 帮助 | 查看全部功能、示例和操作步骤。绑定前也可查看通用指南。问候和帮助均不扣提问次数 |
-| 共享设置 | 查看当前模式、家庭、接收人及共享和撤回步骤 |
-| 共享摘要 | 确认后只共享后续问题类别和次数，本地关键词分类可能有误 |
-| 共享问题原文 | 确认后共享后续文字或语音转写，照片只标为图片咨询，不共享回答 |
-| 这条不分享 今天想问的问题 | 本条不进入日报、聊天存档和短期记忆。也可先单独发「这条不分享」，收到提示后再发下一条问题或照片 |
-| 仅自己可见、撤回共享 | 关闭共享并清除本人的共享记录。已经送到微信的消息无法收回 |
-| 今日日报、今天家里问了什么 | 仅接收人可查本家庭当地当天获准共享的内容 |
-
-切换日报模式会清除本人此前的日报记录。移除接收人会清空全家日报并关闭日报共享，更换接收人需各成员重新授权日报。其他成员的管理员聊天授权保持不变。
-
-## 朋友试用和管理
-
-代付试用时，给每个朋友家庭单独建家，按上面的流程扫码、核实和绑定。朋友无需拿到主机 Key 或管理权限。以下命令也可以用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\manage.ps1` 替代 `node src/family/manage.js`。
-
-```powershell
-node src/family/manage.js create friend01 10 Asia/Shanghai
-node src/family/manage.js bind friend01 CODE3 朋友 reader
-node src/family/manage.js quota friend01 20
-node src/family/manage.js usage
-node src/family/manage.js revoke friend01 朋友
-```
-
-小满按微信纯文本排版，长回答优先按段落拆分，每条最多 900 个字符。每次聊天请求最多输出 4096 Token，超时 90 秒。模型返回部分文字且明确报告长度受限时，小满自动续写一次。若续写失败或仍达到上限，会保留已有文字并提示未完成。续写和原问题合计占一次家庭提问额度，两个请求的 Token 合并统计，费用可能增加。
-
-默认每家每天 30 次，按设置的时区跨日重置。额度为 0 时暂停该家模型提问。模型失败退还次数，管理和日报命令免费。用量按人按天记录聊天接口返回的总 Token，缺失时记 0。转写等费用以服务商账单为准，次数上限不能保证金额上限。独立部署时只分享干净的安装包或源码，朋友解压后从第一步开始，使用自己的 Key 和微信账号。
-
-## 隐私和清理
-
-- 「仅自己可见」关闭日报和聊天存档。问题及必要的媒体、对话上下文仍会交给所选模型服务商，主机管理员能接触本机数据。私密问题也会交给模型。请先让使用者了解这些边界。
-- 模型不接入电脑操作、文件读取或命令执行工具。短期记忆只在内存中使用。媒体缓冲最多 8 份，文档每份最多 32 MiB，图片和语音每份最多 8 MiB，取出或 60 秒后清除。关闭插件引用缓存和通用会话存储，插件日志级别设为 fatal。OpenClaw 临时目录仍可能存在错误日志。
-- `.local/family.sqlite` 保存家庭、绑定、待配对信息、消息去重标识、用量、授权日报和获准的问答明文。旧日报在该家庭下一天或以后有成员发消息时清理。撤销成员会移除绑定和相关共享记录，保留历史用量和去重标识。`.local/openclaw` 保存登录凭据、会话令牌和轮询状态。请限制本机目录访问。
-- 完全重置前先停止服务，确认无需保留后删除项目内 `.local`，将失去所有绑定、登录和家庭记录。另行删除 `.env` 可清除本机模型配置。需要解除远端授权时在微信和模型服务商处分别处理。不要把整个工作目录发给别人。
-
-## 检查与排错
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 check
+npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd test
+node src/web/server.js
 ```
 
-检查只显示本地账号数和 Key 是否存在，不验证远端可用性。账号为 0 时重新扫码。没有回复时确认只运行一个启动窗口、电脑联网且微信授权有效。模型异常时核对地址、模型名、Key、余额和媒体能力，再用短文字试发。Node 22 的 `ExperimentalWarning` 是 SQLite 实验性提示。安装依赖需要能访问锁文件指定的 npm 镜像。
+</details>
 
-自动测试使用模拟网络和独立临时数据库，覆盖腾讯插件轮询与游标恢复、SILK 编解码、模型请求、授权、家庭隔离、记录查询和清理、时间切换、额度与异常。真实扫码、模型问答、语音、照片、日报和重启后的实际收发请逐项试用。微信账号资格、显示名称、绑定上限和能否作为普通好友添加以微信实际结果为准。
+## Privacy & scope
+
+The dashboard is local-only and has no separate login password. Messages and necessary context are sent to the model provider you configure. Review [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+The current WeChat connector sends text replies, not native voice messages. This independent project is not affiliated with Tencent or WeChat. The project license has not yet been selected.
+
+---
+
+[FAQ](FAQ.md) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/bushichizi/xiaoman-family-ai/issues) · [简体中文](README_CN.md)

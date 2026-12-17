@@ -83,6 +83,6 @@ export function service() {
       case 'status':break;
       default:return;
     }
-    return {...state,qr,scanning:!!login};
+    return {...state,running:state.status==='运行中',stopped:state.status==='已停止',qr,scanning:!!login};
   };
 }

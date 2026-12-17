@@ -4,7 +4,7 @@ import {open} from '../src/db/index.js';
 import {data,cleanup} from '../src/web/data.js';
 import {command} from '../src/sharing/index.js';
 
-test('管理页按家庭和成员隔离，全文查询、分页、额度与到期清理',t=>{
+test('管理页按家庭和成员隔离，全文查询、分页、用量与到期清理',t=>{
   const db=open(':memory:');t.after(()=>db.close());
   const now=Date.now(),day=86400000;
   const call=(action,args={})=>data(db,action,{home:'甲',...args},now);
@@ -26,7 +26,8 @@ test('管理页按家庭和成员隔离，全文查询、分页、额度与到�
   assert.equal(call('chats',{query:'提问31'}).length,1);
   const rows=call('chats',{query:'hello'});assert.equal(rows.length,31);
   assert.equal(call('chats',{query:'Hello',before:rows[29].id}).length,2);
-  call('quota',{quota:40});assert.equal(call('overview').current.quota,40);
+  assert.throws(()=>call('quota',{quota:40}),/未知操作/);
+  assert.equal('quota' in call('overview').current,false);
   assert.throws(()=>call('retention',{days:31}));
   call('retention',{days:1});call('retention',{days:30});
   assert.equal(call('chats',{day:'2026-01-01'}).length,0);
