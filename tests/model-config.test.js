@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseEnv} from 'node:util';
@@ -38,6 +38,20 @@ test('local model settings preserve other values, mask keys and require a new ke
   fetch.mock.mockImplementation(async()=>new Response('private provider error',{status:401}));
   await assert.rejects(config('modelTest',input),/拒绝访问/);
   assert.equal(readFileSync(file,'utf8'),text);
+});
+
+test('saving first-run model settings creates .env from the example',t=>{
+  const root=mkdtempSync(join(process.env.PI_SCRATCH_DIR||tmpdir(),'xm-conf-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const file=join(root,'.env');
+  const control=action=>({status:'已停止'});
+  const input={base:'https://example.invalid/v1',model:'sample',vision:'true',transcribe:'',key:'dummy123'};
+  assert.equal(existsSync(file),false);
+  assert.deepEqual(modelConfig('modelSave',input,control,file),{restarting:false});
+  assert.deepEqual(modelConfig('modelSettings',{},control,file),{base:input.base,model:input.model,vision:'true',transcribe:'',configured:true});
+  const saved=parseEnv(readFileSync(file,'utf8'));
+  assert.equal(saved.AI_KEY,input.key);
+  assert.equal(saved.AI_MODEL,input.model);
 });
 
 test('model list accepts only connection settings, reuses keys only at the same URL and filters provider data',async t=>{
