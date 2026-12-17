@@ -39,3 +39,25 @@ test('local model settings preserve other values, mask keys and require a new ke
   await assert.rejects(config('modelTest',input),/拒绝访问/);
   assert.equal(readFileSync(file,'utf8'),text);
 });
+
+test('model list accepts only connection settings, reuses keys only at the same URL and filters provider data',async t=>{
+  const root=mkdtempSync(join(process.env.PI_SCRATCH_DIR||tmpdir(),'xm-list-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const file=join(root,'.env'),base='https://example.invalid/v1',source=`AI_BASE_URL=${base}\nAI_KEY=saved-value\n`;
+  writeFileSync(file,source);
+  const list=(url=base,key='')=>modelConfig('modelList',{base:url,key},()=>assert.fail(),file);
+  const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({data:[{id:'b'},{id:'a'},{id:'b'},{id:'saved-value'},null,{id:'bad\nname'},{id:5}]}));
+  assert.throws(()=>list(base+'/other'),/重新填写/);
+  assert.equal(mock.mock.callCount(),0);
+  assert.deepEqual(await list(),{models:['a','b']});
+  const [url,opts]=mock.mock.calls[0].arguments;
+  assert.equal(url,base+'/models');assert.equal(opts.headers.Authorization,'Bearer saved-value');assert.equal(opts.redirect,'error');assert.equal(opts.body,undefined);
+  mock.mock.mockImplementation(async()=>Response.json({data:[]}));
+  assert.deepEqual(await list('https://other.invalid/','new-key'),{models:[]});
+  assert.equal(mock.mock.calls[1].arguments[1].headers.Authorization,'Bearer new-key');
+  for(const status of [401,403,404,200]){
+    mock.mock.mockImplementation(async()=>new Response('provider details',{status}));
+    await assert.rejects(list(),status===401||status===403?/拒绝读取/:/未能读取/);
+  }
+  assert.equal(readFileSync(file,'utf8'),source);
+});

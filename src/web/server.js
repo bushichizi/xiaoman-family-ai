@@ -30,7 +30,7 @@ const server=createServer(async(req,res)=>{
     const {action,...p}=JSON.parse(body);
     if(typeof action!=='string'||Object.values(p).some(v=>typeof v!=='string'&&!Number.isSafeInteger(v)))return fail(400,'参数错误');
     if(['bind','create'].includes(action)&&typeof p.home!=='string')return fail(400,'请选择家庭');
-    const result=['modelSettings','modelTest','modelSave'].includes(action)
+    const result=['modelSettings','modelList','modelTest','modelSave'].includes(action)
       ?await modelConfig(action,p,control):control(action,p)??data(db,action,p);
     res.end(JSON.stringify(result));
   }catch(e){

@@ -41,7 +41,7 @@ function guide(){
   const next=done.indexOf(false);
   $('#firstRun').hidden=next<0;
   $('#completion').textContent=`已完成 ${done.filter(Boolean).length} / 4`;
-  $('#nextAction').textContent=['选择服务商，填写 API Key，测试后保存。','为家人创建一个家庭，设置每天可提问的次数。','请本人扫码。已有其他账号时，新成员仍需单独扫码。','让新成员在微信发「你好」，用收到的配对码绑定。还没扫码请点上方「微信扫码」。'][next]||'';
+  $('#nextAction').textContent=['选择服务商，填写 API Key，测试后保存。','为家人创建一个家庭，填写名称和时区。','请本人扫码。已有其他账号时，新成员仍需单独扫码。','让新成员在微信发「你好」，用收到的配对码绑定。还没扫码请点上方「微信扫码」。'][next]||'';
   all('#steps button').forEach((b,i)=>{
     b.dataset.index=done[i]?'✓':i+1;
     b.classList.toggle('primary',i===next);
@@ -60,17 +60,16 @@ async function refresh(target=home.value){
     if(current){
       $('#size').textContent=memberCount;
       $('#calls').textContent=used;
-      $('#remaining').textContent=Math.max(0,current.quota-used);
       $('#tokens').textContent=result.tokens?.toLocaleString('zh-CN')??'—';
     }
     $('#empty').hidden=!!current;$('#dashboard').hidden=!current;home.hidden=!current;
     if(!current)return;
     if(JSON.stringify(homes)!==home.dataset.list){home.replaceChildren(...homes.map(h=>new Option(h.home,h.home)));home.dataset.list=JSON.stringify(homes);}
     home.value=current.home;
-    const summary=`今日已用 ${used} / ${current.quota} 次`;
+    const summary=`今日提问 ${used} 次`;
     $('#summary').textContent=summary+` · ${members.filter(m=>m.since).length} 人已授权聊天记录`;
     $('#count').textContent=members.length+' 人';$('#total').textContent=summary;
-    $('#zone').textContent=`${day} · ${current.zone} 每日零点重置`;
+    $('#zone').textContent=`${day} · 按 ${current.zone} 时区统计`;
     $('#days').textContent=`保存 ${current.days} 天 · 修改`;
     const key=JSON.stringify([current.home,members]);
     if(key!==$('#members').dataset.key){
@@ -105,7 +104,14 @@ async function refresh(target=home.value){
         last=signature;
         $('#results').replaceChildren(...entries.map(r=>{
           const article=node('article');
-          article.append(node('small',r.name+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:current.zone})),node('p','提问　'+r.question),node('p','小满　'+r.answer));return article;
+          const answer=node('details'),header=node('summary'),body=node('p',r.answer);
+          const preview=node('span',r.answer),toggleText=node('span','展开');
+          preview.className='preview';toggleText.className='answerAction';
+          header.append('小满',preview,toggleText);
+          answer.ontoggle=()=>{toggleText.textContent=answer.open?'收起':'展开';};
+          answer.append(header,body);
+          article.append(node('small',r.name+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:current.zone})),node('p','提问　'+r.question),answer);
+          return article;
         }));
         if(!entries.length)$('#results').append(node('p','暂无符合条件的授权问答。只保存授权后成功回答的非私密问题。'));
       }
@@ -145,9 +151,7 @@ function edit(action,title,hint,fields,extra={}){
   editor.showModal();
 }
 function removeMember(m){edit('revoke',`移除「${m.name}」？`,'将删除该成员绑定、日报内容和聊天记录。历史用量保留。'+(m.reader?'移除接收人还会关闭全家的日报共享。':''),[],{member:m.id,name:m.name});}
-const quota=n=>['quota','家庭每日提问上限',n,{type:'number',min:0,max:999999}];
-$('#create').onclick=()=>edit('create','新建家庭','家庭名称支持汉字、字母、数字、下划线和短横线。',[['home','家庭名称','',{maxLength:24}],quota(30),['zone','时区','Asia/Shanghai']]);
-$('#limit').onclick=()=>edit('quota','调整额度','设为 0 可暂停本家庭的模型提问。',[quota(current.quota)]);
+$('#create').onclick=()=>edit('create','新建家庭','家庭名称支持汉字、字母、数字、下划线和短横线。',[['home','家庭名称','',{maxLength:24}],['zone','时区','Asia/Shanghai']]);
 $('#days').onclick=()=>edit('retention','聊天记录保存期限','缩短期限会清除超期问答，延长只对新问答生效。',[['days','保存天数（1–30）',current.days,{type:'number',min:1,max:30}]]);
 all('.bind').forEach(b=>b.onclick=()=>{
   if(login.open)login.close();
@@ -200,6 +204,45 @@ const providers=[
 const provider=$('#provider'),models=node('datalist');
 models.id='models';modelInputs.model.setAttribute('list',models.id);modelForm.append(models);
 for(const [name,url] of providers)provider.add(new Option(name,url));
+const modelList=$('#modelList'),listState=$('#listState'),reloadModels=$('#reloadModels');
+let listVersion=0,listTimer;
+function clearList(){
+  clearTimeout(listTimer);listVersion++;
+  modelList.hidden=true;modelList.replaceChildren();
+  reloadModels.textContent='获取模型列表';reloadModels.disabled=false;
+  listState.textContent='填好地址和密钥后自动获取';
+}
+function queueList(now=false){
+  clearList();
+  showProvider(modelInputs.base.value.trim().replace(/\/+$/,''));
+  const {base,key}=modelInputs;
+  if(!base.validity.valid||!key.validity.valid||!base.value.trim()){
+    reloadModels.disabled=true;return;
+  }
+  const version=listVersion;
+  listTimer=setTimeout(async()=>{
+    if(!settings.open||version!==listVersion)return;
+    reloadModels.disabled=true;listState.textContent='正在获取模型…';
+    try{
+      const result=await api('modelList',{base:base.value,key:key.value});
+      if(version!==listVersion||!settings.open)return;
+      const ids=result.models;
+      if(!ids.length){listState.textContent='没有可列出的模型，请手填模型 ID。';return;}
+      const options=ids.map(id=>new Option(id,id));
+      modelList.replaceChildren(new Option('从列表选择聊天模型',''),...options);
+      models.replaceChildren(...options.map(option=>option.cloneNode(true)));
+      modelList.value=ids.includes(modelInputs.model.value)?modelInputs.model.value:'';
+      modelList.hidden=false;reloadModels.textContent='刷新列表';
+      listState.textContent=`已获取 ${ids.length} 个模型，请选择支持对话的模型。`;
+    }catch(e){
+      if(version===listVersion)listState.textContent=e instanceof Error && /^[\u4e00-\u9fff]/.test(e.message)?e.message:'获取失败，可重试或手填模型 ID。';
+    }finally{if(version===listVersion)reloadModels.disabled=false;}
+  },now?0:750);
+}
+reloadModels.onclick=()=>queueList(true);
+modelInputs.key.oninput=()=>queueList();
+modelList.onchange=()=>{if(modelList.value)modelInputs.model.value=modelList.value;feedback.textContent='';};
+modelInputs.model.oninput=()=>{modelList.value=modelInputs.model.value;if(modelList.selectedIndex<0)modelList.selectedIndex=0;};
 function showProvider(url){
   const entry=providers.find(p=>p[1]===url),note=$('#providerNote');
   provider.value=entry?.[1]??'';
@@ -223,7 +266,7 @@ $('#configure').onclick=async()=>{
       $('#keyState').textContent=config.configured?'已配置':'未配置';
     };
     modelInputs.base.oninput=()=>{
-      modelInputs.key.value='';showProvider(modelInputs.base.value.trim().replace(/\/+$/,''));updateKey();
+      modelInputs.key.value='';updateKey();queueList();
     };
     provider.onchange=()=>{
       const entry=providers.find(p=>p[1]===provider.value);
@@ -232,10 +275,10 @@ $('#configure').onclick=async()=>{
       modelInputs.vision.value=entry?.[0]==='OpenAI'?'true':'false';
       modelInputs.transcribe.value='';modelInputs.base.oninput();feedback.textContent='';
     };
-    showProvider(config.base);updateKey();settings.showModal();
+    updateKey();settings.showModal();queueList();
   }catch(e){error(e);}finally{$('#configure').disabled=false;}
 };
-settings.onclose=()=>{modelForm.reset();modelInputs.key.value='';};
+settings.onclose=()=>{clearList();models.replaceChildren();modelForm.reset();modelInputs.key.value='';};
 settings.oncancel=e=>{if(modelFields.disabled)e.preventDefault();};
 modelForm.oninput=()=>{feedback.textContent='';};
 async function submitModel(test){

@@ -115,8 +115,6 @@ export function createAgent(db,ask=model(process.env),clock=Date.now) {
     return reserve(m,day,text,slot);
   }
   function reserve(m,day,text,slot,followUp) {
-    const {used}=db.get('SELECT COALESCE(SUM(calls),0) used FROM usage WHERE home=? AND day=?',m.home,day);
-    if (used>=m.quota) return '今天的家庭提问额度已用完，请明天再来或联系管理员。';
     db.run(`INSERT INTO usage(home,day,member,calls) VALUES(?,?,?,1)
       ON CONFLICT(home,day,member) DO UPDATE SET calls=calls+1`,m.home,day,m.id);
     const privateOnce=!!m.privateNext || text.startsWith('这条不分享');

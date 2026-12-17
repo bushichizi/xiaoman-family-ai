@@ -27,7 +27,7 @@ async function fixture(t) {
   x.send=(key,text,id=String(++n))=>x.handle({key,text,id});
   x.admin=(...args)=>manage(x.db,args,x.now);
   for(const home of ['a','b']) {
-    x.admin('create',home,'20');
+    x.admin('create',home);
     for(const role of ['reader','member']) {
       const key=home+role[0];
       const reply=await x.send(key,'你好');
@@ -41,10 +41,14 @@ async function fixture(t) {
 
 test('welcome and help work before and after binding without charging or consuming privacy',async t=>{
   const {send,requests,db}=await fixture(t);
+  const status=await send('ar','共享设置');
+  assert.equal(status.split('\n').length,2);
+  assert.match(status,/今日日报/);
+  assert.match(status,/共享聊天记录/);
   const first=await send('guest','你好');
   assert.match(first,/配对码 [a-f0-9]{10}/);
   const guide=await send('guest','帮助');
-  assert.match(guide,/小满使用指南/);
+  assert.match(guide,/小满快捷指令/);
   assert.doesNotMatch(guide,/家庭 a 的日报接收人/);
   await send('am','共享聊天记录');await send('am','确认共享聊天记录');
   await send('am','这条不分享');
@@ -54,7 +58,9 @@ test('welcome and help work before and after binding without charging or consumi
     for(const word of ['帮助','右上角','修改备注','置顶聊天']) assert.ok(greeting.includes(word));
   }
   const reply=await send('am','帮助');
-  for(const word of ['语音','照片','结束文件','新话题','查看记忆','清空记忆','共享设置','今日日报','这条不分享','撤回聊天记录','额度','会话','置顶聊天']) assert.ok(reply.includes(word));
+  assert.equal(hello,'你好呀，我是小满 AI 🌱\n快捷指令发「帮助」查看！\n\n可以在右上角「⚙」给我修改备注和置顶聊天，下次方便找我呢');
+  assert.ok(reply.startsWith('小满快捷指令') && reply.length<200);
+  for(const word of ['结束文件','新话题','查看记忆','清空记忆','共享设置','今日日报','这条不分享','撤回共享']) assert.ok(reply.includes(word));
   assert.equal(requests.length,0);
   assert.equal(db.get('SELECT COUNT(*) n FROM usage').n,0);
   assert.equal(await send('am','你好，怎么做饭？'),'好的');
@@ -122,10 +128,10 @@ test('private default, consent, topic-only, one-off privacy, reader isolation an
   assert.equal(db.all('SELECT * FROM shares').length,0);
 });
 
-test('restart, duplicate suppression, context, error refund, quota and local midnight',async t=>{
+test('restart, duplicate suppression, context, error refund, ignored legacy quota and local midnight',async t=>{
   const x=await fixture(t);
   const {admin,send,requests}=x;
-  admin('quota','a','2');
+  x.db.run('UPDATE homes SET quota=2 WHERE home=?','a');
   assert.match(await send('am','故障'),/暂时/);
   await send('am','问题','dup');
   await send('bm','另一个家庭');
@@ -134,7 +140,8 @@ test('restart, duplicate suppression, context, error refund, quota and local mid
   assert.equal(requests.at(-1).history[0].content,'问题');
   x.restart();
   assert.equal(await send('am','问题','dup'),'');
-  assert.match(await send('ar','你好，怎么做饭？'),/额度/);
+  for(let i=0;i<31;i++)assert.equal(await send('ar','你好，怎么做饭？'),'好的');
+  assert.equal(admin('usage').find(r=>r.name==='ar').calls,31);
   assert.equal(admin('usage').find(r=>r.name==='am').tokens,24);
   x.now+=60000;
   assert.equal(await send('ar','你好，怎么做饭？'),'好的');
@@ -250,7 +257,6 @@ test('automatic CSV analysis counts batches once, refunds failures and stops aft
 
 test('20 turns, older excerpts, 24h idle boundary and authorized session counts',async t=>{
   const x=await fixture(t),{send,requests,db}=x;
-  x.admin('quota','a','80');
   const list=(p={})=>data(db,'sessions',{home:'a',...p},x.now);
   await send('am','授权前');await send('am','共享聊天记录');await send('am','确认共享聊天记录');
   for(let i=1;i<=22;i++)await send('am','轮次'+i+'。');
@@ -293,7 +299,7 @@ test('opt-in preferences survive restart but stay out of files, private turns an
 test('reply mode is personal, durable, free and deleted on unbinding',async t=>{
   const x=await fixture(t),{send,requests}=x;
   const help=await send('am','帮助');
-  for(const word of ['长辈模式','标准模式','简单说','详细说','一步一步教我','处理中']) assert.ok(help.includes(word));
+  for(const word of ['长辈模式','标准模式','简单说','详细说','一步一步教我']) assert.ok(help.includes(word));
   await send('am','这条不分享');
   assert.match(await send('am','长辈模式'),/长辈模式/);
   assert.equal(x.db.get('SELECT count(*) n FROM usage').n,0);
