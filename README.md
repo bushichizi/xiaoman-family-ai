@@ -1,109 +1,62 @@
-# 小满家庭 AI
+<div align="center">
 
-![小满家庭 AI](docs/images/banner.png)
+<img src="docs/images/logo.png" alt="Xiaoman Family AI" width="84" />
 
-> **让爸妈，也能轻松用上 AI。**
->
-> 你在 Windows 电脑上配置模型，家人在微信里直接发消息。不用安装新的 AI App。
+# XIAOMAN
 
-[下载 Windows 便携版 v1.0.0-rc.2](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2) · [5 分钟开始使用](#5-分钟开始使用) · [隐私与数据](#隐私与数据) · [问题与建议](https://github.com/bushichizi/xiaoman-family-ai/issues)
+**AI, at home. In the chat your family already knows.**
 
-**Windows 10/11 x64** · 微信私聊 · 多家庭管理 · 模型由你配置
+[![Version](https://img.shields.io/badge/version-1.0.0--rc.2-17634e?style=flat-square)](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-527c6b?style=flat-square&logo=windows&logoColor=white)](#quick-start)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.16-43853d?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![npm](https://img.shields.io/badge/npm-10.9.9-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/)
+[![WeChat connector](https://img.shields.io/badge/WeChat_connector-2.4.10-07C160?style=flat-square&logo=wechat&logoColor=white)](https://www.npmjs.com/package/@tencent-weixin/openclaw-weixin)
 
-## 这是什么
+[简体中文](README_CN.md) · **English**
 
-| 在微信里 | 小满会做什么 |
-| --- | --- |
-| 发文字或语音 | 回复文字，可在当前话题继续追问 |
-| 发一张照片 | 使用支持视觉的模型分析照片 |
-| 上传 PDF、DOCX、XLSX、PPTX、TXT、CSV | 自动提取文字并分析，可在一组中关联 3 份文件 |
-| 发「长辈模式」 | 尽量用短句和日常语言；发「标准模式」切回 |
-| 发「简单说」或「一步一步教我」 | 按当前有效对话换种讲法 |
-| 发「开启长期记忆」并确认 | 本人主动指定的偏好可跨话题保留；默认关闭 |
+[Download](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2) · [Quick start](#quick-start) · [Privacy](PRIVACY.md) · [Issues](https://github.com/bushichizi/xiaoman-family-ai/issues)
 
-在微信里发送「帮助」查看快捷指令。小满通过微信发送文字回答，不主动推送。当前插件不能发送微信原生语音气泡，声线克隆回复尚未实现。
+</div>
 
-## 下载与准备
+---
 
-| 对象 | 下载 | 需要准备 |
-| --- | --- | --- |
-| Windows 家庭用户 | [v1.0.0-rc.2 便携版](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2) | 能保持在线的电脑、微信账号、兼容模型服务商账号和 API Key |
-| 开发者 | [源码](https://github.com/bushichizi/xiaoman-family-ai/archive/refs/heads/main.zip) | Windows、Node.js 22.16+ 和 npm |
+<p align="center"><img src="docs/images/dashboard.png" alt="Xiaoman family dashboard" width="760" /></p>
 
-便携版内含 Node.js。首次启动需联网安装项目依赖，依赖源为 `registry.npmmirror.com`。请解压到可写且不与他人共享的文件夹，不要把 `.env` 或 `.local` 上传、转发。
+## Family AI, in WeChat
 
-## 5 分钟开始使用
+Ask by text or voice, share photos and documents, and keep asking follow-up questions in the chat your family already uses. Each member has a separate conversation and can choose elder-friendly replies.
 
-![四步首次设置](docs/images/guide.png)
+Family reports, administrator chat archives and long-term preferences are separate opt-in features. File sessions stay in memory and are not added to either archive.
 
-1. 解压便携版，双击 `小满管理.cmd`。首次运行会安装依赖并打开本机网页。
-2. 在「模型配置」选择预设或填写 OpenAI 兼容接口地址和 API Key。系统会尝试读取 `/models`；选好模型后测试并保存。不支持模型列表时可手动输入模型 ID。所有家庭共用一套配置。
-3. 在网页创建家庭，再为每个微信账号分别扫码。**看到「扫码成功」后再关闭扫码窗口。**
-4. 成员在微信向小满发「你好」，将收到的 10 分钟有效配对码交给管理员。核实本人后在网页绑定。
-5. 从本人私聊开始。日报、聊天记录和长期偏好默认关闭；是否开启由每位成员本人决定。
+## Quick start
 
-## 管理家庭
+**[Download the Windows x64 portable release](https://github.com/bushichizi/xiaoman-family-ai/releases/download/v1.0.0-rc.2/xiaoman-win-x64.zip)**
 
-![本机管理页](docs/images/dashboard.png)
+1. Extract the ZIP to a writable folder and double-click `小满管理.cmd`.
+2. Configure a model provider and API key in **Model settings**.
+3. Create a household. Each member scans their own WeChat QR code; the administrator completes pairing.
 
-管理页仅监听本机，可创建多个家庭、扫码绑定成员、查看 Token 与提问用量。经成员单独授权后，可按家庭、成员、日期和关键词查看聊天存档。小满**不设置每日提问上限**；次数和 Token 仅作统计，不能代替服务商账单或消费限额。聊天存档里的回答默认折叠为一行，可点击展开全文。
+Node.js is included. First launch requires internet access to install dependencies. Keep the PC awake, online and the management window open. Model usage is billed by your provider; usage statistics are not a spending limit. See [FAQ](FAQ.md) for details.
 
-### 登录 Windows 后自动启动
+<details>
+<summary>Run from source</summary>
 
-Windows 计划任务在配置时的**当前用户登录后**启动管理后台；检测到微信账号和模型 Key 后启动微信服务。每次会检查已有进程以避免重复。电脑关机、休眠或停留在登录界面时无法回复。关闭自动启动：在 Windows「任务计划程序」中禁用 `Xiaoman Family AI`。
-
-## 隐私与数据
-
-| 数据 | 默认行为 | 本人控制 |
-| --- | --- | --- |
-| 普通聊天 | 内存保留最近 20 轮，空闲 24 小时失效；较早最多 16 轮只留摘录 | 「新话题」清除临时对话 |
-| 文件问答 | 电脑本机解析；每组最多 3 份、保留 15 分钟。不进入家庭日报或管理员存档 | 「结束文件」立即结束 |
-| 家庭日报 | 默认关闭；每位成员单独授权 | 「共享设置」「撤回共享」 |
-| 管理员聊天存档 | 默认关闭；独立授权后保存后续普通问答，保留期 1–30 天 | 「撤回聊天记录」删除存档 |
-| 长期偏好 | 默认关闭；本人二次确认后，只存本人主动指定的内容 | 「查看记忆」「清空记忆」 |
-| 长辈模式 | 每位成员自行选择 | 「长辈模式」「标准模式」 |
-
-「这条不分享」会让下一条问题避开小满的普通历史和自家共享存档，但仍发送给模型服务商并计入调用。微信、模型服务商或电脑备份可能保留各自副本。管理页面仅限本机访问，但没有单独登录密码；电脑管理员可能接触本机数据。完整说明见[隐私说明](PRIVACY.md)。
-
-## 模型成本与限制
-
-模型调用由你配置的服务商处理并计费。语音转写、图片、扫描页、长材料分批分析和续写可能增加费用。提问数不是费用上限，建议在服务商平台设定预算。预设仅用于快速填写，不代表推荐或合作；模型名称、区域、价格和能力以你账号的服务商控制台为准。连接测试仅发送固定短句，不会验证视觉或转写能力。
-
-单份文件最多 32 MiB，支持 PDF、DOCX、XLSX、PPTX、TXT、CSV；长文件可能遗漏细节。微信、模型上下文、电脑资源和网络均会限制实际使用。
-
-## 常见问题
-
-### 爸妈为什么需要分别扫码？
-
-每个微信账号都要由本人扫码授权，再把配对码交给管理员绑定。二维码和配对码不要公开发送。
-
-### 模型列表读不到怎么办？
-
-服务商可能不支持 OpenAI 兼容 `/models` 接口。模型配置页仍允许手动输入模型 ID。填入的 API Key 不会回显网页；切换接口地址必须重新填写 Key。
-
-### 为什么模型能聊天，但看不了照片？
-
-使用支持视觉的模型，并在配置中开启看图。语音优先使用微信自带转写；若没有转写文本，需配置服务商兼容的转写模型，或改发文字。
-
-### 声线克隆和语音回复能用吗？
-
-当前微信插件只能把合成音频作为文件附件发送，不支持原生语音气泡，因此尚未接入克隆声线回复。
-
-### 电脑登录后，小满没有运行？
-
-检查 Windows「任务计划程序」里的 `Xiaoman Family AI` 是否启用。任务仅在配置的 Windows 用户登录后启动。确认电脑未休眠、网络可用、微信授权有效且模型 API 正常。
-
-### 怎样升级？
-
-停止旧版服务，备份 `.local` 和 `.env`，再解压新版并恢复这两项。不要同时运行两个项目目录。升级后临时聊天和文件上下文会清空。
-
-更多使用问题见[FAQ](FAQ.md)。
-
-## 开发与许可
+Requires Windows and Node.js 22.16 or later.
 
 ```powershell
 npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd test
+node src/web/server.js
 ```
 
-自动测试使用独立数据库和模拟网络，不需要真实微信账号或 API Key。贡献流程见[CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请读[SECURITY.md](SECURITY.md)。发布前需完成所有权与依赖许可审核；本候选版**尚未选定项目许可证，暂不授予代码再分发或商业使用授权**。本项目独立开发，与微信、腾讯、OpenClaw 或模型服务商无官方隶属关系。
+</details>
+
+## Privacy & scope
+
+The dashboard is local-only and has no separate login password. Messages and necessary context are sent to the model provider you configure. Review [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+The current WeChat connector sends text replies, not native voice messages. This independent project is not affiliated with Tencent or WeChat. The project license has not yet been selected.
+
+---
+
+[FAQ](FAQ.md) · [Contributing](CONTRIBUTING.md) · [Report an issue](https://github.com/bushichizi/xiaoman-family-ai/issues) · [简体中文](README_CN.md)
