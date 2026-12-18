@@ -6,7 +6,7 @@
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 #metrics>div{background:white;border:1px solid var(--line);border-radius:15px;padding:15px 22px;font-size:14px;color:#496457}
 #metrics strong{font-size:26px;line-height:1.4;color:#115641;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#metrics>div:nth-child(3){background:#fff6de;border-color:#f3e6c5}
+#metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 #steps button{min-height:48px;font-weight:600}
 #steps button:before{content:attr(data-index);margin-right:10px}
 #steps button:disabled{opacity:1;background:#edf5ee;color:#456354;border-color:transparent}
@@ -14,6 +14,13 @@
 #tips{margin:14px 0;padding:4px 8px}#tips summary{cursor:pointer;color:var(--green);font-weight:600;padding:8px 0}#tips h2{font-size:16px;margin-top:12px}
 #providerNote a{color:var(--green)}#settings select{width:100%}
 @media(max-width:700px){.tiles{grid-template-columns:1fr 1fr;gap:8px}#metrics>div{padding:12px 16px}#metrics strong{font-size:22px}#steps button{padding-inline:4px}.hero svg{opacity:.38}.hero p{max-width:90%}}
+@media(max-width:520px){#metrics>div{padding:10px 6px;font-size:13px;text-align:center}#metrics strong{display:block;font-size:18px}}
+article details{background:#faf7ef;border-radius:10px}
+article summary{cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px;white-space:nowrap}
+article .preview{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+article .answerAction{margin-left:auto;color:var(--green);font-weight:600}
+article details[open] .preview{display:none}
+article details p{margin:0;padding-top:0}
 #login h2.scanWait,#login h2.scanSuccess{padding:11px 14px;border-radius:10px;text-align:center;margin-bottom:12px}
 #login .scanWait{background:#fff3ce;color:#784407}
 #login .scanSuccess{background:#dcf5e4;color:#105c41}

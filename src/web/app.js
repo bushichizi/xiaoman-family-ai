@@ -60,16 +60,15 @@ async function refresh(target=home.value){
     if(current){
       $('#size').textContent=memberCount;
       $('#calls').textContent=used;
-      $('#remaining').textContent=Math.max(0,current.quota-used);
       $('#tokens').textContent=result.tokens?.toLocaleString('zh-CN')??'—';
     }
     $('#empty').hidden=!!current;$('#dashboard').hidden=!current;home.hidden=!current;
     if(!current)return;
     if(JSON.stringify(homes)!==home.dataset.list){home.replaceChildren(...homes.map(h=>new Option(h.home,h.home)));home.dataset.list=JSON.stringify(homes);}
     home.value=current.home;
-    const summary=`今日已用 ${used} / ${current.quota} 次`;
-    $('#summary').textContent=summary+` · ${members.filter(m=>m.since).length} 人已授权聊天记录`;
-    $('#count').textContent=members.length+' 人';$('#total').textContent=summary;
+    $('#summary').textContent=`${members.filter(m=>m.since).length} 人已授权聊天记录`;
+    $('#count').textContent=members.length+' 人';
+    $('#total').textContent=`今日已用 ${used} / ${current.quota} 次`;
     $('#zone').textContent=`${day} · ${current.zone} 每日零点重置`;
     $('#days').textContent=`保存 ${current.days} 天 · 修改`;
     const key=JSON.stringify([current.home,members]);
@@ -105,7 +104,15 @@ async function refresh(target=home.value){
         last=signature;
         $('#results').replaceChildren(...entries.map(r=>{
           const article=node('article');
-          article.append(node('small',r.name+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:current.zone})),node('p','提问　'+r.question),node('p','小满　'+r.answer));return article;
+          const answer=node('details'),header=node('summary');
+          const preview=node('span',r.answer),toggleText=node('span','展开');
+          preview.className='preview';
+          toggleText.className='answerAction';
+          header.append('小满',preview,toggleText);
+          answer.ontoggle=()=>{toggleText.textContent=answer.open?'收起':'展开';};
+          answer.append(header,node('p',r.answer));
+          article.append(node('small',r.name+' · '+new Date(r.created).toLocaleString('zh-CN',{timeZone:current.zone})),node('p','提问　'+r.question),answer);
+          return article;
         }));
         if(!entries.length)$('#results').append(node('p','暂无符合条件的授权问答。只保存授权后成功回答的非私密问题。'));
       }
