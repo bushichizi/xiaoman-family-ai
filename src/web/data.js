@@ -8,7 +8,7 @@ export function cleanup(db,now=Date.now()) {
 export function data(db,action,p,now=Date.now()) {
   const home=p.home;
   if (action==='overview') {
-    const homes=db.all('SELECT home,zone,COALESCE(days,30) days FROM homes LEFT JOIN retention USING(home) ORDER BY homes.rowid');
+    const homes=db.all('SELECT home,zone,quota,COALESCE(days,30) days FROM homes LEFT JOIN retention USING(home) ORDER BY homes.rowid');
     const current=homes.find(h=>h.home===home)??homes[0];
     if (!current) return {homes,members:[]};
     const day=dateIn(current.zone,now);
@@ -18,9 +18,10 @@ export function data(db,action,p,now=Date.now()) {
     const {used,tokens}=db.get('SELECT COALESCE(SUM(calls),0) used,COALESCE(SUM(tokens),0) tokens FROM usage WHERE home=? AND day=?',current.home,day);
     return {homes,current,day,members,used,tokens};
   }
-  if (action==='create') return manage(db,['create',home,p.zone]);
+  if (action==='create') return manage(db,['create',home,p.quota,p.zone]);
   if (!db.get('SELECT 1 FROM homes WHERE home=?',home)) throw Error('家庭不存在，请刷新页面');
   if (action==='bind') return manage(db,['bind',home,p.code.trim().toLowerCase(),p.name,p.role]);
+  if (action==='quota') return manage(db,['quota',home,p.quota]);
   if (action==='revoke') {
     const m=db.get('SELECT name FROM members WHERE home=? AND id=?',home,p.member);
     if (!m || m.name!==p.name) throw Error('成员已变更，请刷新');

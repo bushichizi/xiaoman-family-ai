@@ -6,7 +6,7 @@
 
 **让 AI 回到家人熟悉的微信里。**
 
-[![版本](https://img.shields.io/badge/version-1.0.0--rc.2-17634e?style=flat-square)](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2)
+[![版本](https://img.shields.io/badge/version-1.0.0--rc.1-17634e?style=flat-square)](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.1)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-527c6b?style=flat-square&logo=windows&logoColor=white)](#快速开始)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.16-43853d?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![npm](https://img.shields.io/badge/npm-10.9.9-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/)
@@ -14,7 +14,7 @@
 
 **简体中文** · [English](README.md)
 
-[下载](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.2) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [问题反馈](https://github.com/bushichizi/xiaoman-family-ai/issues)
+[下载](https://github.com/bushichizi/xiaoman-family-ai/releases/tag/v1.0.0-rc.1) · [快速开始](#快速开始) · [隐私说明](PRIVACY.md) · [问题反馈](https://github.com/bushichizi/xiaoman-family-ai/issues)
 
 </div>
 
@@ -30,13 +30,13 @@
 
 ## 快速开始
 
-**[下载 Windows x64 便携版](https://github.com/bushichizi/xiaoman-family-ai/releases/download/v1.0.0-rc.2/xiaoman-win-x64.zip)**
+**[下载 Windows x64 便携版](https://github.com/bushichizi/xiaoman-family-ai/releases/download/v1.0.0-rc.1/xiaoman-win-x64.zip)**
 
 1. 解压到可写目录，双击 `小满管理.cmd`。
 2. 在「模型配置」中设置服务商和 API Key。
 3. 创建家庭；每位成员本人扫码，再由管理员完成配对。
 
-安装包自带 Node.js，首次启动需要联网安装依赖。保持电脑唤醒、联网，并让管理窗口保持打开。模型费用由服务商收取，使用统计不是费用上限；详见[常见问题](FAQ.md)。
+安装包自带 Node.js，首次启动需要联网安装依赖。保持电脑唤醒、联网，并让管理窗口保持打开。每日提问次数按家庭设置，模型费用由服务商收取；详见[常见问题](FAQ.md)。
 
 <details>
 <summary>开发者：从源码运行</summary>

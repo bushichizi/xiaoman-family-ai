@@ -17,45 +17,16 @@ function settings(env){
   return {base:endpoint(env.AI_BASE_URL),model:env.AI_MODEL||'',configured:!!env.AI_KEY,
     vision:env.AI_VISION==='true'?'true':'false',transcribe:env.AI_TRANSCRIBE||''};
 }
-function connection(p,current){
-  if(typeof p.base!=='string'||typeof p.key!=='string')throw Error('请填写接口地址和 API Key');
+function candidate(p,current){
+  if(['base','model','key','vision','transcribe'].some(k=>typeof p[k]!=='string'))throw Error('请填写模型配置');
   const base=endpoint(p.base.trim());
   if(!base)throw Error('请输入 HTTPS 接口根地址，不带参数或 /chat/completions。本机可用 HTTP。');
+  const model=p.model.trim(),transcribe=p.transcribe.trim();
+  if(!model||[model,transcribe].some(s=>s.length>256||/[\x00-\x1f"'`#]/.test(s)))throw Error('请核对模型名称');
+  if(!['true','false'].includes(p.vision))throw Error('请选择看图设置');
   if(!p.key && base!==endpoint(current.AI_BASE_URL))throw Error('更换接口地址时，请重新填写该服务商的 API Key');
   const key=p.key.trim()||(!p.key?current.AI_KEY:'');
   if(!key||!/^[\x21-\x7e]{1,4096}$/.test(key)||/["'`]/.test(key))throw Error('请填写有效的 API Key，不能包含空格或引号');
-  return {base,key};
-}
-const validName=s=>s.length<=256&&!/[\x00-\x1f"'`#]/.test(s);
-async function listModels({base,key}){
-  try{
-    const res=await fetch(base+'/models',{headers:{Authorization:`Bearer ${key}`,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
-    if([401,403].includes(res.status))throw Error('auth');
-    if(!res.ok||!res.body)throw Error('invalid');
-    const chunks=[];let bytes=0;
-    for await(const chunk of res.body){
-      if((bytes+=chunk.length)>4*1024**2)throw Error('large');
-      chunks.push(chunk);
-    }
-    const {data}=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if(!Array.isArray(data))throw Error('invalid');
-    const ids=new Set();
-    for(const row of data){
-      const id=typeof row?.id==='string'?row.id.trim():'';
-      if(id&&validName(id)&&!id.includes(key))ids.add(id);
-    }
-    return {models:[...ids].sort()};
-  }catch(e){
-    if(e.message==='auth')throw Error('服务商拒绝读取列表，请检查 API Key 或手填模型 ID。');
-    throw Error('未能读取模型列表，请核对地址和网络。服务商可能不支持 /models，可手填模型 ID。');
-  }
-}
-function candidate(p,current){
-  const {base,key}=connection(p,current);
-  if(typeof p.model!=='string'||typeof p.transcribe!=='string')throw Error('请填写模型配置');
-  const model=p.model.trim(),transcribe=p.transcribe.trim();
-  if(!model||!validName(model)||!validName(transcribe))throw Error('请核对模型名称');
-  if(!['true','false'].includes(p.vision))throw Error('请选择看图设置');
   return {AI_BASE_URL:base,AI_MODEL:model,AI_KEY:key,AI_VISION:p.vision,AI_TRANSCRIBE:transcribe};
 }
 function persist(file,source,current,next){
@@ -67,8 +38,7 @@ function persist(file,source,current,next){
     if(re.test(text))text=text.replace(re,()=>line);
     else text+=(text&&!text.endsWith('\n')?newline:'')+line+newline;
   }
-  // Normalize the prototype: Node 26's parseEnv() returns a null-prototype object.
-  if(!isDeepStrictEqual({...parseEnv(text)},{...current,...next}))throw Error('配置文件格式特殊，为避免覆盖请先核对 .env');
+  if(!isDeepStrictEqual(parseEnv(text),{...current,...next}))throw Error('配置文件格式特殊，为避免覆盖请先核对 .env');
   const temp=file+'.'+randomUUID()+'.tmp';
   try{
     writeFileSync(temp,text,{mode:0o600,flag:'wx',flush:true});
@@ -95,7 +65,6 @@ export function modelConfig(action,p,control,file='.env'){
   const current=parseEnv(source);
   if(fields.some(k=>process.env[k]!==undefined))throw Error('当前使用系统环境变量，请先移除对应的 AI 环境变量并重启管理后台');
   if(action==='modelSettings')return settings(current);
-  if(action==='modelList')return listModels(connection(p,current));
   const next=candidate(p,current);
   if(action==='modelTest')return probe(next);
   if(action!=='modelSave')throw Error('未知配置操作');

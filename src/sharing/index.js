@@ -6,12 +6,13 @@ export function command(db,m,day,text,now=Date.now()) {
   const pending=confirmations.get(db);
   const reader=db.get('SELECT name,id FROM members WHERE home=? AND reader=1',m.home);
   const sharing=!!db.get('SELECT 1 FROM consent WHERE member=?',m.id);
+  const intro=`${m.name}，我是小满 AI。日报为「${modes[m.mode]}」，家庭 ${m.home} 的日报接收人是${reader?.name??'（未设置）'}。管理员聊天记录共享${sharing?'已开启':'已关闭'}。问题和媒体会交给模型服务商处理，本机管理员能接触数据。`;
   if (/^(你好|您好)[！!。？?]*$/.test(text)) return welcome();
-  if (text==='帮助') return help;
-  if (text==='共享设置') return sharingHelp(m,reader,modes[m.mode],sharing);
+  if (text==='帮助') return intro+'\n\n'+help;
+  if (text==='共享设置') return intro+'\n\n'+sharingHelp;
   if (text==='共享聊天记录') {
     pending.set(m.id,{confirm:'确认共享聊天记录',until:now+600000});
-    return '管理员可查看之后的普通问答全文（含语音转写、图片说明），最多保存 30 天。\n同意请在 10 分钟内发「确认共享聊天记录」。\n发「撤回聊天记录」可删除存档，已复制的内容无法收回。';
+    return intro+'\n开启后，小满主机管理员可在本机网页查看和搜索你之后的问题（含语音转写、图片说明）和 AI 完整文字回复，最多保存 30 天，不保存原图或录音。回复可能描述图片。不会补录之前的问题。发「撤回聊天记录」可删除存档，管理员已读或复制的内容无法收回。请在 10 分钟内发「确认共享聊天记录」。';
   }
   if (text==='确认共享聊天记录') {
     const request=pending.get(m.id);
@@ -46,11 +47,11 @@ export function command(db,m,day,text,now=Date.now()) {
     const previous=pending.get(m.id);
     if (text===modes[mode]) {
       pending.set(m.id,{confirm,until:now+600000});
-      return `${reader.name}将看到之后的${mode==='summary'?'问题类别和次数':'文字问题和语音转写，照片仅标类型'}。\n同意请在 10 分钟内发「${confirm}」。\n切换会清除旧日报。发「仅自己可见」关闭全部共享，已发消息无法收回。`;
+      return intro+`\n开启后，${reader.name}可看之后的${mode==='summary'?'问题类别和次数':'文字问题和语音转写，照片仅标注类型'}。切换模式会清除以前的共享记录。随时发「仅自己可见」撤回，已发出的微信消息无法收回。请在 10 分钟内发「${confirm}」。`;
     }
     if (text!==confirm || previous?.confirm!==confirm || previous.until<=now) {
       pending.delete(m.id);
-      return `确认无效或已过期。当前接收人是${reader.name}，请重发「${modes[mode]}」。`;
+      return intro+`\n确认无效或已过期，请重新发送「${modes[mode]}」申请。`;
     }
   } else return null;
   pending.delete(m.id);

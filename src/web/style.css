@@ -18,13 +18,3 @@
 #login .scanWait{background:#fff3ce;color:#784407}
 #login .scanSuccess{background:#dcf5e4;color:#105c41}
 #login .scanSuccess:before{content:'✓ ';font-weight:700}
-#metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:520px){#metrics>div{padding:10px 6px;font-size:13px;text-align:center}#metrics strong{display:block;font-size:18px}}
-article details{background:#faf7ef;border-radius:10px}
-article summary{cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px;white-space:nowrap}
-article .preview{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-article .answerAction{margin-left:auto;color:var(--green);font-weight:600}
-article details[open] .preview{display:none}
-article details p{margin:0;padding-top:0}
-#listState{flex:1 1 160px;color:#496457;font-size:13px;line-height:1.55}
-#settings #modelList{margin-top:10px;text-overflow:ellipsis}
